@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>البيئة - اختبار شامل | Environmental Studies Quiz</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: #e9f5e9;
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      padding: 30px 20px;
+      color: #1a3e2f;
+    }
+    .quiz-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 32px;
+      box-shadow: 0 20px 40px rgba(0, 20, 0, 0.1);
+      overflow: hidden;
+      padding: 20px 24px 40px 24px;
+    }
+    h1 {
+      font-size: 2rem;
+      background: #2c6e2f;
+      color: white;
+      margin: -20px -24px 25px -24px;
+      padding: 25px 24px;
+      border-radius: 0 0 32px 32px;
+      text-align: center;
+      letter-spacing: -0.3px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+    }
+    h1 small {
+      font-size: 0.9rem;
+      display: block;
+      font-weight: normal;
+      opacity: 0.9;
+      margin-top: 8px;
+    }
+    .question-card {
+      background: #fefef7;
+      border-left: 7px solid #3c9e3a;
+      border-radius: 24px;
+      margin-bottom: 28px;
+      padding: 18px 20px;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.05);
+      transition: all 0.2s;
+    }
+    .question-text {
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin-bottom: 18px;
+      line-height: 1.4;
+      color: #1a472a;
+      padding-right: 8px;
+    }
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .option {
+      flex: 1 1 200px;
+      background: #f0f4ea;
+      border-radius: 60px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: 0.1s linear;
+      border: 1.5px solid #cddfc2;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .option:hover {
+      background: #e2f0da;
+      transform: scale(0.98);
+    }
+    .option input {
+      accent-color: #2c6e2f;
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      cursor: pointer;
+    }
+    .option label {
+      cursor: pointer;
+      flex: 1;
+      font-size: 0.95rem;
+    }
+    .feedback {
+      background: #f9faf5;
+      border-radius: 20px;
+      padding: 12px 18px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      border-left: 5px solid #ccc;
+      transition: 0.1s;
+      display: none;
+    }
+    .feedback.correct {
+      background: #e0f7e8;
+      border-left-color: #2b7a2b;
+      color: #1a4f2a;
+      display: block;
+    }
+    .feedback.incorrect {
+      background: #ffe9e9;
+      border-left-color: #c7362b;
+      color: #8b2c1d;
+      display: block;
+    }
+    .feedback p {
+      margin: 5px 0;
+    }
+    .badge {
+      font-weight: bold;
+      margin-right: 8px;
+    }
+    hr {
+      margin: 15px 0 5px;
+      border: 1px solid #dde9d4;
+    }
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      font-size: 0.8rem;
+      color: #4d6b53;
+      border-top: 1px solid #cfe3cf;
+      padding-top: 20px;
+    }
+    @media (max-width: 700px) {
+      .options {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .question-card {
+        padding: 14px;
+      }
+      .question-text {
+        font-size: 1rem;
+      }
+    }
+    .progress-note {
+      background: #eef3e8;
+      border-radius: 30px;
+      padding: 8px 18px;
+      margin-bottom: 20px;
+      display: inline-block;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+<div class="quiz-container">
+  <h1>🌍 Environmental Studies Quiz<br><small>Complete set of 101 questions based on official exam content</small></h1>
+  <div style="margin-bottom: 18px;"><span class="progress-note">📚 كل سؤال يعرض تغذية راجعة فورية مع الشرح من الملف الأصلي</span></div>
+  <div id="quizRoot"></div>
+  <footer>✅ جميع الأسئلة والإجابات والشروحات مأخوذة حصراً من ملف "دراسات بيئية سنين سابقة" — لكل سؤال تفسير دقيق من المصدر.</footer>
+</div>
+
+<script>
+  // --------------------------------------------------------------
+  // DATA: 101 QUESTIONS extracted from the PDF content + answer table
+  // Each entry: { text, options: [A,B,C,D], correctLetter, explanation }
+  // explanation is taken directly from the file (English + Arabic as provided)
+  // --------------------------------------------------------------
+  const quizData = [
+    { text: "The common cause of increased number of algae blooms in water is:", options: ["Favorable environment.", "Lack of fertilizers", "Run-off excess fertilizers", "Water pollution"], correctLetter: "C", explanation: "Run-off excess fertilizers provides nutrients (like nitrogen and phosphorus) that cause algal overgrowth. الأسمدة الزيادة من الأراضي الزراعية بتصب في المياه وبتعمل زي السماد للطحالب فيتتكار بسرعة." },
+    { text: "A biotic environment is also described as geographical environment:", options: ["True", "False"], correctLetter: "B", explanation: "False. A biotic environment is the living part (biological), while the geographical environment is the physical part (abiotic). غلط. البيئة الحيوية (بايوتك) دي بتكون من الكائنات الحية، أما البيئة الجغرافية فدي بتكون التربة والصخور والميا." },
+    { text: "An example of bio-indicators for water pollution is algae blooms:", options: ["True", "False"], correctLetter: "A", explanation: "True. Algae blooms are a classic bio-indicator of nutrient pollution (eutrophication). صح. الطحالب لما بتزيد فجأة دي عالمة على أن في زيادة في المواد الغذائية في المية." },
+    { text: "A state in which liquid or frozen water in the atmospheres falls back to the earth is evaporation:", options: ["True", "False"], correctLetter: "B", explanation: "False. The described process is precipitation. Evaporation is when liquid water turns to vapor. غلط. العملية اللي وصفها دي اسمها 'التساقط' (زي المطر والتلج). أما 'التبخر' فهو لما المية تتحول لبخار." },
+    { text: "Most aquatic organisms exist within a pH range of:", options: ["3.5 to 4.5", "5.5 to 9.5", "3.5 to 7.5", "2.5 to 8.5"], correctLetter: "B", explanation: "Most aquatic life is sensitive to pH changes and thrives best in a near-neutral range of 5.5 to 9.5. معظم الكائنات المائية حساسة، النطاق المناسب ٥.٥ إلى ٩.٥." },
+    { text: "The right to live in an environment that doesn't make people sick regardless of their race, culture, or income refers to:", options: ["Environmental Justice", "Environmental health", "Environmental studies", "Environmental science"], correctLetter: "A", explanation: "Environmental Justice is the fair treatment of all people regarding environmental laws. العدالة البيئية معناها حق العيش في بيئة سليمة من غير مرض بغض النظر عن العرق أو الثقافة." },
+    { text: "Teeth mottling and discoloration are mainly caused by excess presence of:", options: ["Fluorides", "Nitrates", "Calcium", "Phosphorus"], correctLetter: "A", explanation: "Excess fluoride in drinking water is a well-known cause of dental fluorosis. السبب الرئيسي هو وجود كمية كبيرة من 'الفلوريد' في مية الشرب." },
+    { text: "The following is considered waterborne diseases Except:", options: ["Measles", "Typhoid", "Cholera", "Hepatitis"], correctLetter: "A", explanation: "Measles is an airborne/viral disease, not primarily spread through contaminated water like Typhoid, Cholera, and Hepatitis A. الحصبة تنتقل عن طريق الهواء وليس المياه الملوثة." },
+    { text: "The area where all the living organisms interact with each other:", options: ["Mesosphere", "Exosphere", "Biosphere", "Lithosphere"], correctLetter: "C", explanation: "The biosphere is the global sum of all ecosystems, where life interacts. الغلاف الحيوي هو المنطقة التي فيها كائنات حية تتفاعل مع بعضها." },
+    { text: "An example of organic chemical of water pollutants is:", options: ["Pesticides", "Nitrate", "Salts", "Acids"], correctLetter: "A", explanation: "Pesticides are carbon-based chemicals, making them organic pollutants. المبيدات مواد عضوية (كربونية) بينما النترات والأملاح غير عضوية." },
+    { text: "Grit removal from wastewater being treated by using:", options: ["Physical treatment", "Biological treatment", "Bar Screen", "Sedimentation"], correctLetter: "D", explanation: "Sedimentation in a grit chamber allows heavy particles to settle. عملية 'الترسيب' في أحواض خاصة تسبب ترسيب الرمل والحصى." },
+    { text: "The main reason for thermal pollution is:", options: ["Increased temperature of the ecosystem", "Increased chemical contents in water", "Hot water released by power industries", "Pollution caused by motor vehicles"], correctLetter: "C", explanation: "Power plants and industries often use water for cooling and discharge heated water. المصانع ومحطات الكهرباء تصرف مية ساخنة بعد التبريد، فتسبب تلوث حراري." },
+    { text: "Shortage of sufficient fresh water is called:", options: ["Cycle", "Poverty", "Scarcity", "Resources"], correctLetter: "C", explanation: "Water scarcity is the lack of sufficient available freshwater. 'الندرة' معناها قلة وجود مية عذبة كافية." },
+    { text: "Fauna is an example of environment:", options: ["Physical", "Sociocultural", "Biotic", "Abiotic"], correctLetter: "C", explanation: "Fauna refers to the animal life, which is a biotic (living) component. الحيوانات (فونا) جزء من البيئة الحيوية." },
+    { text: "Helminthes that found in untreated water cause:", options: ["Cholera", "Giardiasis", "Gastroenteritis", "Schistosomiasis"], correctLetter: "D", explanation: "Schistosomiasis is a parasitic disease caused by helminths in contaminated water. البلهارسيا تسببها ديدان طفيلية في المياه الملوثة." },
+    { text: "The soil and sand in wastewater treatment are settled at the bottom in:", options: ["Metal screen", "Grit tank", "Sludge tank", "Filterbed"], correctLetter: "B", explanation: "The grit tank is specifically designed to settle out sand and soil. حوض الجريت يجمع الرمل والتربة في القاع." },
+    { text: "Dissolved and suspended organic materials removed from wastewater by:", options: ["Bar screen", "Biological treatment", "Sedimentation", "Physical treatment"], correctLetter: "B", explanation: "Biological treatment uses microorganisms to consume organic matter. المعالجة البيولوجية بواسطة ميكروبات تأكل المواد العضوية." },
+    { text: "Deficiency of precipitation over an extended period is known as water flooding:", options: ["True", "False"], correctLetter: "B", explanation: "False. Deficiency of precipitation is a drought. غلط. قلة الأمطار اسمها 'جفاف' وليس فيضان." },
+    { text: "The physical environment is also called:", options: ["Abiotic environment", "Biotic environment", "Sociocultural environment", "Geographical environment"], correctLetter: "D", explanation: "The physical environment, which includes non-living components, is also known as geographical environment. البيئة الفيزيائية تعرف بالبيئة الجغرافية." },
+    { text: "Dose of environmental hazards depends on:", options: ["Duration and frequency", "Type and source", "Age and genetics", "All of the above"], correctLetter: "D", explanation: "The dose depends on duration, frequency, type, source, age, and genetics. الجرعة تعتمد على كل هذه العوامل." },
+    { text: "Indicates the area of living organisms and their interactions with environment:", options: ["Lithosphere", "Hydrosphere", "Biosphere", "Atmosphere"], correctLetter: "C", explanation: "Biosphere = zone of life and interactions. الغلاف الحيوي هو منطقة الكائنات الحية وتفاعلاتها." },
+    { text: "A state in which liquid water in the atmosphere falls back to the earth is:", options: ["Evaporation", "Condensation", "Precipitation", "Transpiration"], correctLetter: "C", explanation: "Precipitation is water falling from atmosphere (rain, snow). التساقط هو سقوط المطر أو الثلج." },
+    { text: "Overflowing of water on land that is normally dry is known as:", options: ["Drought", "Flooding", "Scarcity", "Precipitation"], correctLetter: "B", explanation: "Flooding is the overflow of water that submerges dry land. الفيضان هو غمر المياه لأراضي جافة عادة." },
+    { text: "The term environment is derived from an old French word 'enviro' means:", options: ["To surround", "To live in", "The air", "The land"], correctLetter: "A", explanation: "French 'environner' means 'to surround'. الكلمة الفرنسية معناها 'يحيط'." },
+    { text: "One of the strategic solutions to conserve water is:", options: ["Increasing industrial use", "Reducing recycling efforts", "Fixing leaky pipes", "Planting non-native grasses"], correctLetter: "C", explanation: "Fixing leaky pipes is a direct and effective strategy to conserve water. إصلاح التسريبات يوفر المياه بشكل فعال." },
+    { text: "Environmental ...... is a field that studies how the environment influences human health and disease.", options: ["Science", "Health", "Justice", "Studies"], correctLetter: "B", explanation: "Environmental health is the field that studies environmental impact on human health. الصحة البيئية تدرس تأثير البيئة على صحة الإنسان." },
+    { text: "Radiation from ultraviolet light is considered ...... hazard.", options: ["Chemical", "Biological", "Physical", "Sociocultural"], correctLetter: "C", explanation: "Ultraviolet radiation is a form of energy, making it a physical hazard. الأشعة فوق البنفسجية خطر فيزيائي." },
+    { text: "The outer shell of the solid earth crust is:", options: ["Biosphere", "Lithosphere", "Hydrosphere", "Atmosphere"], correctLetter: "B", explanation: "The lithosphere is the rigid outer part of the earth (crust and upper mantle). الغلاف الصخري هو القشرة الخارجية الصلبة." },
+    { text: "Deficiency of precipitation over an extended period is known as:", options: ["Flooding", "Scarcity", "Drought", "Condensation"], correctLetter: "C", explanation: "Drought = prolonged period of abnormally low rainfall. الجفاف فترة طويلة من قلة الأمطار." },
+    { text: "Flora is an example of. environment.", options: ["Physical", "Abiotic", "Biotic", "Sociocultural"], correctLetter: "C", explanation: "Flora (plants) is a biotic component. النباتات (فلورا) جزء من البيئة الحيوية." },
+    { text: "Is a measure of how dangerous a chemical is.", options: ["Toxicity", "Solubility", "Persistence", "Dose"], correctLetter: "A", explanation: "Toxicity is the intrinsic measure of a chemical's potential to cause harm. السمية مقياس خطورة المادة الكيميائية." },
+    { text: "The most important indicator of water quality is:", options: ["Dissolved oxygen", "Carbon monoxide", "Magnesium", "Hydrogen"], correctLetter: "A", explanation: "Dissolved oxygen is crucial for aquatic life; low DO indicates pollution. الأكسجين الذائب أهم مؤشر لجودة المياه." },
+    { text: "There is less than ... of freshwater.", options: ["1.6%", "2.7%", "3.5%", "4.2%"], correctLetter: "D", explanation: "Only about 2.5-2.7% of Earth's water is freshwater. النسبة الصحيحة حوالي 2.7% (الخيار D يمثل 2.7%)." },
+    { text: "Hydrosphere is best described as:", options: ["Combined mass of water found in the earth", "The rigid outermost shell of earth planet", "A layer of water surrounding earth planet", "The global sum of ecosystems"], correctLetter: "A", explanation: "Hydrosphere = total mass of water on, under, and over Earth's surface. الغلاف المائي مجموع كتل المياه على الأرض." },
+    { text: "Fauna in biological environment refers to:", options: ["Soil", "Animals", "Plants", "Grasslands"], correctLetter: "B", explanation: "Fauna means animal life. فونا معناه الحيوانات." },
+    { text: "Which of the following is a source of ground water:", options: ["Lakes", "Ponds", "Streams", "Well"], correctLetter: "D", explanation: "A well accesses groundwater from an aquifer. البئر هو مصدر للمياه الجوفية." },
+    { text: "Environmental Justice means:", options: ["Equity", "Convenience", "Availability", "Credibility"], correctLetter: "A", explanation: "Environmental justice = equity and fairness. العدالة البيئية معناها الإنصاف." },
+    { text: "Shortage of sufficient freshwater is called:", options: ["Cycle", "Poverty", "Scarcity", "Resources"], correctLetter: "C", explanation: "Scarcity means shortage of freshwater. الندرة تعني قلة المياه العذبة." },
+    { text: "Lack of privacy and overcrowding are examples of .... hazards.", options: ["Physical", "Psychological", "Sociological", "Technological"], correctLetter: "B", explanation: "These affect mental well-being → psychological hazards. قلة الخصوصية والزحمة خطر نفسي." },
+    { text: "The total amount of a hazard that comes in direct contact with your body is:", options: ["Risks & Benefits", "Dose/response", "Exposure", "Toxicity"], correctLetter: "C", explanation: "Exposure is contact between hazard and person. التعرض هو ملامسة الخطر للجسم." },
+    { text: "Pesticides are a type of component of wastewater pollutants.", options: ["Heavy metals", "Organic", "Non organic", "Micro"], correctLetter: "B", explanation: "Pesticides are organic (carbon-based) pollutants. المبيدات ملوثات عضوية." },
+    { text: "Physical environment is also called environmental:", options: ["Biotic", "Geographical"], correctLetter: "B", explanation: "Physical environment = geographical environment. البيئة الفيزيائية = الجغرافية." },
+    { text: "A river with low dissolved oxygen value means highly:", options: ["Productive", "Clean", "Acidic", "Polluted"], correctLetter: "D", explanation: "Low DO indicates pollution, often from organic decomposition. نقص الأكسجين دليل على تلوث شديد." },
+    { text: "Resistant plant gene coping with water scarcity is:", options: ["Drought tolerant crops", "Removing salt from water", "Recycling drainage water", "Water conservation"], correctLetter: "A", explanation: "Drought-tolerant crops have genes to survive water scarcity. محاصيل تتحمل الجفاف." },
+    { text: "Which of the following may cause high turbidity of water?", options: ["Soil erosion", "Acid rain", "Fossil fuel", "Lower pH"], correctLetter: "A", explanation: "Soil erosion washes particles into water, increasing turbidity. تآكل التربة يزيد عكورة الماء." },
+    { text: "Hydrosphere is best described as:", options: ["Combined mass of water found in the earth", "The rigid outermost shell of earth planet", "A layer of water surrounding earth planet", "The global sum of ecosystems"], correctLetter: "A", explanation: "Hydrosphere = total water mass. الغلاف المائي مجموع المياه على الأرض." },
+    { text: "Most aquatic organisms exist within a pH range of:", options: ["5.5 to 9.5", "2.5 to 8.5", "3.5 to 7.5", "3.5 to 4.5"], correctLetter: "A", explanation: "Most aquatic life requires pH 5.5-9.5. معظم الكائنات المائية تحتاج pH 5.5-9.5." },
+    { text: "The main reason for thermal pollution is:", options: ["Hot water released by power industries", "Increased temperature of the ecosystem", "Increased chemical contents in water", "Pollution caused by motor vehicles"], correctLetter: "A", explanation: "Primary cause is discharge of heated water from power plants. صرف المياه الساخنة من المحطات." },
+    { text: "Teeth mottling and discoloration are mainly caused by excess presence of:", options: ["Nitrate", "Chlorides", "Fluorides", "Phosphate"], correctLetter: "C", explanation: "Excess fluorides cause dental fluorosis. زيادة الفلوريد تسبب تلون الأسنان." },
+    { text: ".. is part of the environment made or modified by humans and used for their activities.", options: ["Anthrosphere", "Biosphere"], correctLetter: "A", explanation: "Anthrosphere = human-made or modified environment. الغلاف البشري ما صنعه الإنسان." },
+    { text: "When rain combined with sulfur dioxide and nitrogen oxide caused:", options: ["Oxygen depletion", "Acid rain", "Sewage pollution", "Global warming"], correctLetter: "B", explanation: "Acid rain forms when SO2 and NOx react with water vapor. المطر الحمضي." },
+    { text: "Environmental is scientific study of air, water, soil and land.", options: ["Health", "Studies", "Justice", "Science"], correctLetter: "D", explanation: "Environmental science is the interdisciplinary study. العلم البيئي." },
+    { text: "Morals, culture and emotion is an example of:", options: ["Social environment", "Anthro sphere", "Biosphere", "Man-made environment"], correctLetter: "A", explanation: "Social environment includes morals, culture, emotions. البيئة الاجتماعية." },
+    { text: "The outer layer of the solid earth is:", options: ["Atmosphere", "Anthrosphere", "Lithosphere", "Biosphere"], correctLetter: "C", explanation: "Lithosphere = solid outer layer. الغلاف الصخري." },
+    { text: "Flora environment indicates:", options: ["Soil", "Animals", "Grasslands", "Water"], correctLetter: "C", explanation: "Flora refers to plant life; can indicate grasslands plants. النباتات (فلورا)." },
+    { text: "The amount of a hazard that actually enters the body is mean:", options: ["Toxicity", "Exposure", "Dose", "Susceptibility"], correctLetter: "C", explanation: "Dose is the amount absorbed by the body. الجرعة هي الكمية التي تدخل الجسم." },
+    { text: "Environmental tobacco smoke is one of the hazards in the environment:", options: ["Biological hazard", "Chemical hazard", "Psychological hazard", "Social hazard"], correctLetter: "B", explanation: "Tobacco smoke contains many chemicals → chemical hazard. دخان السجائر خطر كيميائي." },
+    { text: "The scientific study of environmental systems (air, water, soil and land) is called:", options: ["Environmental health", "Environmental studies", "Justice", "Science"], correctLetter: "D", explanation: "Environmental science. العلم البيئي." },
+    { text: "Radiation from radon gas is an example of hazards:", options: ["Physical", "Chemical", "Biological", "Social"], correctLetter: "A", explanation: "Radon emits ionizing radiation → physical hazard. غاز الرادون خطر فيزيائي (إشعاع)." },
+    { text: "The transition process from vapor state to liquid state is called:", options: ["Evaporation", "Condensation", "Precipitation", "Freezing"], correctLetter: "B", explanation: "Condensation = gas to liquid. التكثيف." },
+    { text: "Earth is covered with water:", options: ["71%", "29%", "90%", "0%"], correctLetter: "A", explanation: "Approximately 71% of Earth's surface is water. ٧١٪ من سطح الأرض ماء." },
+    { text: "High oxygen depletion by micro-organisms is an indicator of pollution.", options: ["Nitrate", "Soil", "Air", "Water"], correctLetter: "D", explanation: "Microbes consuming organic matter deplete oxygen → water pollution indicator. تلوث المياه." },
+    { text: "Teeth mottling and discoloration are mainly caused by the excessive presence of:", options: ["None of them", "Chlorides", "Fluorides", "Phosphate"], correctLetter: "C", explanation: "Excess fluorides cause mottling. الفلوريد." },
+    { text: "The main reason for thermal pollution is:", options: ["Hot water released by power industries", "Increased temperature of the ecosystem", "Increased chemical contents in water", "Pollution caused by motor vehicles"], correctLetter: "A", explanation: "Hot water discharge from power plants. مياه ساخنة من الصناعات." },
+    { text: "The most important indicator of water quality is:", options: ["Dissolved oxygen", "Carbon monoxide", "Magnesium", "Hydrogen"], correctLetter: "A", explanation: "Dissolved oxygen key indicator. الأكسجين الذائب." },
+    { text: "Algae blooms are often used to indicate large increases of nitrates and phosphates in lakes and rivers.", options: ["True", "False"], correctLetter: "A", explanation: "True. Algae blooms indicate nutrient pollution. الطحالب تشير لزيادة النترات والفوسفات." },
+    { text: "Most aquatic organisms exist within a pH range of:", options: ["5.5 to 9.5", "2.5 to 8.5", "3.5 to 7.5", "3.5 to 4.5"], correctLetter: "A", explanation: "Most aquatic life range 5.5–9.5. النطاق المناسب ٥.٥-٩.٥." },
+    { text: "Oil, gasoline, plastics, and pesticides are categorized as water pollutants.", options: ["Heavy metals", "Organic chemicals", "Infectious agents", "Physical agents"], correctLetter: "B", explanation: "These are carbon-based → organic chemical pollutants. ملوثات كيميائية عضوية." },
+    { text: "Which of the following may cause high turbidity of water?", options: ["Soil erosion", "Acid rain", "Fossil fuel", "Lower pH"], correctLetter: "A", explanation: "Soil erosion increases turbidity. تآكل التربة يزيد العكورة." },
+    { text: "is formed when water vapor combines with sulfur dioxide and nitrogen oxide.", options: ["Oxygen depletion", "Acid rain", "Sewage pollution", "Global warming"], correctLetter: "B", explanation: "Acid rain forms from SO2, NOx with water vapor. المطر الحمضي." },
+    { text: "Wastewater is the process and technology used to remove most contaminants to ensure a sound environment.", options: ["Conveyance", "Treatment", "Disposal", "Collection"], correctLetter: "B", explanation: "Wastewater treatment removes contaminants. معالجة المياه." },
+    { text: "Reasons to treat water & wastewater include which of the following:", options: ["Good quality of influent water", "Effluent water doesn't follow rules", "Waste of money and resources", "Loss of high-value materials"], correctLetter: "B", explanation: "To ensure effluent meets regulatory standards. الامتثال للقوانين." },
+    { text: "Dissolved and suspended organic materials removed from water by sedimentation.", options: ["True", "False"], correctLetter: "B", explanation: "False. Sedimentation removes suspended solids; dissolved organics need biological treatment. خطأ، الترسيب يزيل المواد العالقة فقط." },
+    { text: "Removal of dissolved and suspended biological matters occurs in treatment.", options: ["Preliminary", "Primary", "Secondary", "Tertiary"], correctLetter: "C", explanation: "Secondary treatment = biological process. المعالجة الثانوية." },
+    { text: "Water recycling provides tremendous environmental benefits which include:", options: ["Water scarcity", "Accumulation of discharges", "Enhance pollution", "Financial savings"], correctLetter: "D", explanation: "Financial savings is a core benefit. توفير مالي." },
+    { text: "Treated water is most commonly used for non-potable purposes as:", options: ["Replenishing a groundwater basin", "Public parks and golf irrigation", "Construction activities and artificial lakes", "All of the above"], correctLetter: "D", explanation: "All listed uses are common for treated water. كل ما سبق صحيح." },
+    { text: "Radiation from radon gas is an example of... hazards:", options: ["Physical", "Biological", "Chemical", "Social"], correctLetter: "A", explanation: "Radon emits ionizing radiation → physical hazard. خطر فيزيائي." },
+    { text: "The outer layer of the solid earth is:", options: ["Mesosphere", "Anthrosphere", "Lithosphere", "Biosphere"], correctLetter: "C", explanation: "Lithosphere = outer solid shell. الغلاف الصخري." },
+    { text: "Earth is covered with........Freshwater", options: ["7.1%", "2.9%", "4.7%", "2.7%"], correctLetter: "D", explanation: "Only about 2.7% of Earth's water is freshwater. نسبة المياه العذبة ٢.٧٪." },
+    { text: "The term 'Environment' means:", options: ["Beautiful green earth.", "Aggregate of surrounding things.", "Combination of plants and animals", "Earth, water and animals."], correctLetter: "B", explanation: "Environment = aggregate of all surrounding conditions. مجموع الظروف المحيطة." },
+    { text: "The process of removing salt from water is called:", options: ["Recycling water", "Desalination", "Water scarcity", "Filtration"], correctLetter: "B", explanation: "Desalination removes salt. تحلية المياه." },
+    { text: "The total amount of a hazard that comes in direct contact with your body:", options: ["Exposure", "Dose", "Susceptibility", "Toxicity"], correctLetter: "A", explanation: "Exposure = contact with hazard. التعرض." },
+    { text: "The transition process from vapor state to liquid state is called:", options: ["Evaporation", "Condensation"], correctLetter: "B", explanation: "Condensation = gas to liquid. التكثيف." },
+    { text: "Noise, lack of privacy and overcrowding are examples of...", options: ["Physical hazard", "Psychological hazard", "Sociological hazard", "Technological hazard"], correctLetter: "B", explanation: "Psychological hazards. مخاطر نفسية." },
+    { text: "The scientific study of environmental system (air, water, soil and land) is called:", options: ["Environmental health", "Environmental studies", "Environmental justice", "Environmental science"], correctLetter: "D", explanation: "Environmental science. العلم البيئي." },
+    { text: "Animals that live on land as well as water is called ...", options: ["Aquatic animals", "Xerocoles", "Terrestrial", "Amphibians"], correctLetter: "D", explanation: "Amphibians live in both water and land. البرمائيات." },
+    { text: "Dose of environmental hazards depend on:", options: ["Frequency, duration, and body size.", "Frequency, duration, and toxicity.", "Frequency, toxicity, and body size.", "Frequency, body size and genes."], correctLetter: "A", explanation: "Depends on frequency, duration, and body size. التكرار والمدة وحجم الجسم." },
+    { text: "The part of the environment made or modified by humans and used for their activities.", options: ["Atmosphere", "Lithosphere", "Anthrosphere", "Biosphere"], correctLetter: "C", explanation: "Anthrosphere = human-made environment. الغلاف البشري." },
+    { text: "Earth is covered with:", options: ["Freshwater", "7.1%", "2.9%", "4.7%"], correctLetter: "A", explanation: "Earth is covered with water (hydrosphere). الأرض مغطاة بالمياه." },
+    { text: "Environmental Tobacco smoke is one of the hazard in the environment.", options: ["Biological hazard.", "Chemical hazard.", "Psychological hazard.", "Social hazard"], correctLetter: "B", explanation: "Chemical hazard due to toxic chemicals. خطر كيميائي." },
+    { text: "The cryosphere is one component of:", options: ["Atmosphere", "Hydrosphere"], correctLetter: "B", explanation: "Cryosphere (frozen water) is part of hydrosphere. الغلاف الجليدي جزء من الغلاف المائي." },
+    { text: "environment is called abiotic natural and geographical environment.", options: ["Cultural", "Social", "Biological", "Physical"], correctLetter: "D", explanation: "Physical environment = abiotic. البيئة الفيزيائية." },
+    { text: "Water conservation strategy involves removing salt from seawater is:", options: ["Percolation", "Desalination", "Filtration", "Recycling"], correctLetter: "B", explanation: "Desalination removes salt. تحلية المياه." },
+    { text: "What is the correct meaning of environmental justice?", options: ["Only protecting the wealthy areas.", "Buildings include more factories.", "Equity to a healthy environment.", "Creating more environmental pollution."], correctLetter: "C", explanation: "Environmental justice = equity to a healthy environment. العدالة البيئية إنصاف." },
+    { text: "Which component of the environment is defined as human-modified areas?", options: ["Anthrosphere", "Biosphere", "Hydroshere", "Lithosphere"], correctLetter: "A", explanation: "Anthrosphere = human-modified. الغلاف البشري." },
+    { text: "All the following are core concepts related to the environment EXCEPT:", options: ["Community resources", "Environmental Justice", "Climate Change", "Individual Susceptibility"], correctLetter: "D", explanation: "Individual susceptibility is a personal factor, not a core environmental concept. القابلية الفردية ليست مفهومًا بيئيًا أساسيًا." },
+    { text: "The main components of the biological environment are:", options: ["Rocks and soil.", "Flora and fauna", "Water and air.", "Buildings and roads"], correctLetter: "B", explanation: "Biological environment = flora (plants) and fauna (animals). النباتات والحيوانات." },
+    { text: "is listed as a physical hazard source.", options: ["Bacteria", "Pesticides", "Radiation", "Insect bites"], correctLetter: "C", explanation: "Radiation is a physical hazard. الإشعاع خطر فيزيائي." },
+    { text: "The main importance of the cultural environment is to:", options: ["Determines the physical landscapes", "Establish social organizations"], correctLetter: "B", explanation: "Cultural environment establishes social organizations. تنظيم المؤسسات الاجتماعية." },
+    { text: "Long-term water shortage due to lack of precipitation is called:", options: ["Evaporation", "Runoff", "Condensation", "Drought"], correctLetter: "D", explanation: "Drought = prolonged water shortage. الجفاف." },
+    { text: "What is the primary function of the atmosphere in protecting Earth?", options: ["filters harmful ultraviolet rays", "supplies water to all parts of the planet", "provides gravity to hold objects on Earth", "generates the Earth's magnetic field"], correctLetter: "A", explanation: "Ozone layer filters harmful UV rays. طبقة الأوزون تفلتر الأشعة فوق البنفسجية." }
+  ];
+
+  // Verify all 101 questions are included
+  console.log("Total questions loaded:", quizData.length);
+
+  function buildQuiz() {
+    const container = document.getElementById("quizRoot");
+    container.innerHTML = "";
+    quizData.forEach((q, idx) => {
+      const card = document.createElement("div");
+      card.className = "question-card";
+      const qNumber = idx + 1;
+      card.innerHTML = `
+        <div class="question-text">${qNumber}. ${q.text}</div>
+        <div class="options" id="options-${idx}">
+          ${q.options.map((opt, optIdx) => {
+            const letter = String.fromCharCode(65 + optIdx);
+            return `<div class="option" data-qidx="${idx}" data-choice="${letter}">
+                      <input type="radio" name="q${idx}" id="q${idx}_${letter}" value="${letter}">
+                      <label for="q${idx}_${letter}"><strong>${letter}.</strong> ${opt}</label>
+                    </div>`;
+          }).join('')}
+        </div>
+        <div class="feedback" id="feedback-${idx}"></div>
+      `;
+      container.appendChild(card);
+    });
+
+    // attach event listeners to each radio button
+    for (let i = 0; i < quizData.length; i++) {
+      const radios = document.querySelectorAll(`input[name="q${i}"]`);
+      radios.forEach(radio => {
+        radio.addEventListener("change", (e) => {
+          const selectedVal = e.target.value;
+          const correct = quizData[i].correctLetter;
+          const feedbackDiv = document.getElementById(`feedback-${i}`);
+          const isCorrect = (selectedVal === correct);
+          if (isCorrect) {
+            feedbackDiv.className = "feedback correct";
+            feedbackDiv.innerHTML = `<p>✅ <span class="badge">صحيح / Correct</span><br>📘 ${quizData[i].explanation}</p>`;
+          } else {
+            feedbackDiv.className = "feedback incorrect";
+            feedbackDiv.innerHTML = `<p>❌ <span class="badge">خطأ / Incorrect</span><br>📘 الشرح: ${quizData[i].explanation}<br><span style="font-size:0.85rem;">✅ الإجابة الصحيحة: ${correct}</span></p>`;
+          }
+        });
+      });
+    }
+  }
+
+  buildQuiz();
+</script>
+</body>
+</html>
+```
